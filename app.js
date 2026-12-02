@@ -1599,7 +1599,7 @@ function resetTxForm() {
   const defaultAcc = accounts.find(a => a.id === currentAccountId) || accounts[0];
   const isInvest = defaultAcc && (defaultAcc.type === 'investment' || defaultAcc.type === 'crypto');
 
-  ['tx-id', 'tx-title', 'tx-amount', 'tx-foreign-amount', 'tx-base-amount', 
+  ['tx-id', 'tx-title', 'tx-amount', 'tx-latest-balance', 'tx-foreign-amount', 'tx-base-amount', 
    'tx-foreign-rate', 'tx-expense-commission', 'tx-from-amount', 'tx-to-amount', 
    'tx-exchange-rate', 'tx-commission', 'tx-stock-symbol', 'tx-stock-shares', 
    'tx-stock-price', 'tx-stock-total', 'tx-stock-commission'].forEach(id => {
@@ -1644,7 +1644,7 @@ function setupEditTxForm(txId) {
   const acc = accounts.find(a => a.id === tx.accountId) || accounts[0];
   const isInvest = acc && (acc.type === 'investment' || acc.type === 'crypto');
 
-  ['tx-id', 'tx-title', 'tx-amount', 'tx-foreign-amount', 'tx-base-amount', 
+  ['tx-id', 'tx-title', 'tx-amount', 'tx-latest-balance', 'tx-foreign-amount', 'tx-base-amount', 
    'tx-foreign-rate', 'tx-expense-commission', 'tx-from-amount', 'tx-to-amount', 
    'tx-exchange-rate', 'tx-commission', 'tx-stock-symbol', 'tx-stock-shares', 
    'tx-stock-price', 'tx-stock-total', 'tx-stock-commission'].forEach(id => {
@@ -1678,6 +1678,14 @@ function setupEditTxForm(txId) {
   if (tx.type === 'adjust') {
     document.getElementById('tx-title').value = tx.title || '餘額調整';
     document.getElementById('tx-amount').value = tx.amount;
+    // 編輯緊呢筆調整嗰陣，「最新結餘」預填返現時實際結餘（即已計入呢筆調整），
+    // 咁一開版金額同最新結餘就對得返；之後改最新結餘會用「未計呢筆」嘅結餘嚟重算金額
+    const latestEl = document.getElementById('tx-latest-balance');
+    if (latestEl && acc) {
+      const curBal = getAccountCashBalance(tx.accountId);
+      latestEl.value = Number(curBal.toFixed(2));
+    }
+    if (typeof window.refreshAdjustBalanceUI === 'function') window.refreshAdjustBalanceUI(false);
   } else if (tx.type === 'expense' || tx.type === 'income') {
     document.getElementById('tx-title').value = tx.title || '';
     document.getElementById('tx-category').value = tx.categoryId || '';
@@ -2218,12 +2226,14 @@ window.switchTxTab = function(type) {
   const fExchange = document.getElementById('f-group-exchange');
   const fCommission = document.getElementById('f-group-commission');
   const foreignAmtBox = document.getElementById('f-group-foreign-expense');
+  const fLatest = document.getElementById('f-group-latest-balance');
   const labelAmt = document.getElementById('label-amount');
   const labelT = document.getElementById('label-title');
 
   // 先預設隱藏轉帳外匯欄位
   if (fExchange) fExchange.style.display = 'none';
   if (fCommission) fCommission.style.display = 'none';
+  if (fLatest) fLatest.style.display = isAdjust ? 'flex' : 'none';
 
   if (isAdjust) {
     if (fAmount) fAmount.style.display = 'flex';
@@ -2246,10 +2256,64 @@ window.switchTxTab = function(type) {
     if (fAmount) fAmount.style.display = 'flex';
     if (labelAmt) labelAmt.innerText = '金額';
     if (foreignAmtBox) foreignAmtBox.style.display = 'none';
+  } else if (isAdjust) {
+    // 【Bug fix】以前冇呢個分支：adjust 會跌落最後 else，啱啱喺上面開返嘅金額欄
+    // 即刻又俾人熄返（display:none），所以調整版面完全見唔到金額輸入欄。
+    if (fAmount) fAmount.style.display = 'flex';
+    if (foreignAmtBox) foreignAmtBox.style.display = 'none';
+    if (typeof window.refreshAdjustBalanceUI === 'function') window.refreshAdjustBalanceUI(false);
   } else {
     if (fAmount) fAmount.style.display = 'none';
     if (foreignAmtBox) foreignAmtBox.style.display = 'none';
   }
+};
+
+// ==========================================================================
+// 調整交易：最新結餘 → 自動計調整金額
+// 調整金額 = 最新結餘 − 目前結餘（未計今次呢筆調整）
+// 「目前結餘」用現金結餘（getAccountCashBalance，調整本身就係加減現金結餘）；
+// 編輯緊一筆舊調整嗰陣，要先扣返嗰筆舊金額，唔好重複計。
+// 最新結餘留空 = 唔用自動計，照舊用人手入嘅調整金額（向後相容）。
+// ==========================================================================
+window.getAdjustBaseBalance = function(accId) {
+  const acc = accounts.find(a => a.id === accId);
+  if (!acc) return 0;
+  let bal = getAccountCashBalance(accId);
+  const editingIdEl = document.getElementById('tx-id');
+  const editingId = editingIdEl ? editingIdEl.value : '';
+  if (editingId) {
+    const old = transactions.find(t => t.id === editingId && t.type === 'adjust' && t.accountId === accId);
+    if (old) {
+      const txCur = old.currency || acc.currency;
+      const oldAmt = Number(old.amount) || 0;
+      bal -= (txCur === acc.currency) ? oldAmt : convertAmount(oldAmt, txCur, acc.currency);
+    }
+  }
+  return bal;
+};
+
+window.refreshAdjustBalanceUI = function(recalcIfLatestFilled = false) {
+  const hintEl = document.getElementById('tx-current-balance-hint');
+  const labelLatest = document.getElementById('label-latest-balance');
+  const accId = document.getElementById('tx-from-acc')?.value || currentAccountId;
+  const acc = accounts.find(a => a.id === accId);
+  if (!acc) { if (hintEl) hintEl.innerText = ''; return; }
+  if (labelLatest) labelLatest.innerText = `最新結餘 (${acc.currency})`;
+  const baseBal = window.getAdjustBaseBalance(accId);
+  if (hintEl) hintEl.innerText = `目前結餘（未計今次調整）：${fmtCur(baseBal, acc.currency)}`;
+  if (recalcIfLatestFilled) window.handleAdjustLatestBalanceInput();
+};
+
+window.handleAdjustLatestBalanceInput = function() {
+  const latestEl = document.getElementById('tx-latest-balance');
+  const amtEl = document.getElementById('tx-amount');
+  if (!latestEl || !amtEl) return;
+  if (latestEl.value === '' || latestEl.value === null) return; // 留空唔郁金額，保留手動入數
+  const latest = parseFloat(latestEl.value);
+  if (isNaN(latest)) return;
+  const accId = document.getElementById('tx-from-acc')?.value || currentAccountId;
+  const baseBal = window.getAdjustBaseBalance(accId);
+  amtEl.value = (latest - baseBal).toFixed(2);
 };
 
 function populateGroupedAccountSelect(selectEl, selectedId = null, excludeAccId = null) {
@@ -2377,6 +2441,9 @@ window.handleFromAccountChange = function() {
   if (currentTxType === 'expense') {
     populateCurrencyOptions(document.getElementById('tx-from-currency'), fromAcc?.currency || 'CAD');
     handleExpenseCurrencyChange();
+  } else if (currentTxType === 'adjust') {
+    // 轉咗帳戶：目前結餘跟住轉，最新結餘有填就用新帳戶結餘重算調整金額
+    if (typeof window.refreshAdjustBalanceUI === 'function') window.refreshAdjustBalanceUI(true);
   } else {
     populateCurrencyOptions(document.getElementById('tx-from-currency'), fromAcc?.currency || 'CAD');
     updateTransferOrExchangeUI();
@@ -2444,7 +2511,19 @@ window.saveTransaction = function() {
   };
 
   if (currentTxType === 'adjust') {
-    const adjAmt = parseFloat(document.getElementById('tx-amount').value);
+    // 最新結餘有填就以佢為準重算一次（防轉帳戶／手改金額後金額欄未更新）；留空先用手入金額
+    const latestEl = document.getElementById('tx-latest-balance');
+    const latestRaw = latestEl ? latestEl.value : '';
+    let adjAmt;
+    if (latestRaw !== '' && latestRaw !== null) {
+      const latest = parseFloat(latestRaw);
+      if (isNaN(latest)) { alert('請填寫有效最新結餘！'); return false; }
+      adjAmt = parseFloat((latest - window.getAdjustBaseBalance(activeAccountId)).toFixed(2));
+      const amtEl = document.getElementById('tx-amount');
+      if (amtEl) amtEl.value = adjAmt.toFixed(2);
+    } else {
+      adjAmt = parseFloat(document.getElementById('tx-amount').value);
+    }
     if (isNaN(adjAmt)) { alert('請填寫有效調整金額！'); return false; }
     const title = document.getElementById('tx-title').value.trim() || '餘額調整';
     txData = { ...txData, title, amount: adjAmt };
