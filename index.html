@@ -10,7 +10,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="theme-color" content="#FFFFFF">
+  <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 
   <!-- iOS 桌面圖示 (Apple Touch Icon) & Favicon -->
   <link rel="apple-touch-icon" href="apple-touch-icon-180.png">
@@ -21,15 +22,18 @@
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 
   <!-- 外部 CSS 樣式引入 -->
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 
-  <!-- 全域頂部 Header：支援電腦版漢堡選單與手動同步鈕 -->
+  <!-- 全域頂部 Header：支援電腦版漢堡選單、手動同步鈕與深淺色主題切換 -->
   <header id="app-global-header">
     <div class="header-left">
       <div class="net-worth-box" onclick="switchMainTab('accounts'); openReportModal();" title="點擊檢視資產走勢">
-        <span class="net-worth-title" id="header-networth-title">Net Worth (CAD)</span>
+        <div class="net-worth-label-row">
+          <span class="net-worth-title" id="header-networth-title">Net Worth (CAD)</span>
+          <svg class="net-worth-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+        </div>
         <span class="net-worth-amt" id="total-net-worth">0.00</span>
       </div>
     </div>
@@ -38,14 +42,35 @@
         <span id="sync-icon" class="sync-ic"></span> <span id="sync-text">已同步</span>
       </button>
 
+      <!-- 純 CSS 深淺色模式手動切換（預設自動跟隨系統 prefers-color-scheme） -->
+      <label class="theme-toggle-btn" title="切換深淺色外觀">
+        <input type="checkbox" class="theme-toggle-input" aria-label="切換深淺色外觀">
+        <svg class="theme-ic-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        <svg class="theme-ic-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+      </label>
+
       <!-- 電腦版快速導覽漢堡選單 (手機端自動隱藏) -->
-      <div class="desktop-menu-container" style="position: relative; display: inline-block;">
-        <button id="btn-desktop-menu" type="button" class="btn-action btn-secondary" onclick="toggleDesktopMenu()" style="width: 36px; height: 36px; padding: 0; font-size: 16px;">☰</button>
+      <div class="desktop-menu-container">
+        <button id="btn-desktop-menu" type="button" class="btn-action btn-secondary btn-icon-square" onclick="toggleDesktopMenu()" aria-label="導覽選單">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+        </button>
         <div id="desktop-nav-dropdown" class="desktop-dropdown-menu" style="display: none;">
-          <button type="button" onclick="switchMainTab('accounts'); toggleDesktopMenu(false);">戶口主頁</button>
-          <button type="button" onclick="switchMainTab('debts'); toggleDesktopMenu(false);">內部借貸</button>
-          <button type="button" onclick="switchMainTab('tfsa'); toggleDesktopMenu(false);">TFSA 額度</button>
-          <button type="button" onclick="switchMainTab('settings'); toggleDesktopMenu(false);">系統設定</button>
+          <button type="button" onclick="switchMainTab('accounts'); toggleDesktopMenu(false);">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>
+            <span>戶口主頁</span>
+          </button>
+          <button type="button" onclick="switchMainTab('debts'); toggleDesktopMenu(false);">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
+            <span>內部借貸</span>
+          </button>
+          <button type="button" onclick="switchMainTab('tfsa'); toggleDesktopMenu(false);">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5c.3 1.2.8 2.2 1.5 3.1.7-.8 1.7-1.5 2.8-1.8.2.8.2 1.7 0 2.5 1.1-.3 2.2-.3 3.2 0-.3.9-.9 1.7-1.7 2.2 1 .3 1.9.9 2.5 1.7-1 .5-2.1.7-3.2.5.4 1 .5 2.1.2 3.1-.9-.4-1.8-1-2.5-1.8-.1 1.2-.5 2.3-1.2 3.2-.8-.8-1.4-1.8-1.6-3-.2 1.2-.8 2.2-1.6 3-.7-.9-1.1-2-1.2-3.2-.7.8-1.6 1.4-2.5 1.8-.3-1-.2-2.1.2-3.1-1.1.2-2.2 0-3.2-.5.6-.8 1.5-1.4 2.5-1.7-.8-.5-1.4-1.3-1.7-2.2 1-.3 2.1-.3 3.2 0-.2-.8-.2-1.7 0-2.5 1.1.3 2.1 1 2.8 1.8.7-.9 1.2-1.9 1.5-3.1Z"/><path d="M12 17.5V22"/></svg>
+            <span>TFSA 額度</span>
+          </button>
+          <button type="button" onclick="switchMainTab('settings'); toggleDesktopMenu(false);">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><circle cx="9" cy="7" r="2.2" fill="var(--card-elevated)"/><line x1="4" y1="17" x2="20" y2="17"/><circle cx="15" cy="17" r="2.2" fill="var(--card-elevated)"/></svg>
+            <span>系統設定</span>
+          </button>
         </div>
       </div>
     </div>
@@ -59,43 +84,50 @@
       <div class="sidebar">
         <!-- 頂部操作膠囊按鈕組（編輯、＋帳戶、＋分組） -->
         <div class="top-action-bar">
-          <button id="btn-toggle-edit-mode" class="capsule-btn" type="button" onclick="toggleEditMode()" style="flex: 1;">
-            <span class="btn-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg></span> <span id="txt-edit-mode">編輯</span>
+          <button id="btn-toggle-edit-mode" class="capsule-btn" type="button" onclick="toggleEditMode()">
+            <span class="btn-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg></span>
+            <span id="txt-edit-mode">編輯</span>
           </button>
-          <button class="capsule-btn" type="button" onclick="openAccountModal()" style="flex: 1.2;">
-            <span class="btn-icon" style="color: #007AFF;">＋</span> 帳戶
+          <button class="capsule-btn capsule-btn-wide" type="button" onclick="openAccountModal()">
+            <span class="btn-icon btn-icon-accent"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg></span>
+            <span>帳戶</span>
           </button>
-          <button class="capsule-btn" type="button" onclick="openGroupModal()" style="flex: 1.2;">
-            <span class="btn-icon" style="color: #007AFF;">＋</span> 分組
+          <button class="capsule-btn capsule-btn-wide" type="button" onclick="openGroupModal()">
+            <span class="btn-icon btn-icon-accent"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg></span>
+            <span>分組</span>
           </button>
         </div>
 
-        <div id="account-groups-container" style="display:flex; flex-direction:column;"></div>
+        <div id="account-groups-container"></div>
       </div>
 
       <!-- 帳戶流水詳情視圖 -->
       <div class="main-detail" id="main-detail-scroll" onscroll="handleMainScroll(this)">
         <div class="sticky-control-panel">
           <div class="detail-header">
-            <div style="display: flex; align-items: center; gap: 10px;">
-              <button class="btn-back" onclick="goBackToList()" title="返回">‹</button>
-              <div>
-                <h2 id="current-account-name" style="font-size: 17px; font-weight: 700;">請選擇帳戶</h2>
-                <div id="current-account-balance" style="font-size: 13px; color: var(--text-muted); font-weight: 600;">0.00</div>
+            <div class="detail-header-left">
+              <button class="btn-back" onclick="goBackToList()" title="返回" aria-label="返回帳戶列表">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+              </button>
+              <div class="detail-title-group">
+                <h2 id="current-account-name" class="detail-account-name">請選擇帳戶</h2>
+                <div id="current-account-balance" class="detail-account-balance">0.00</div>
               </div>
             </div>
-            <div style="display: flex; gap: 6px; align-items: center;">
-              <button class="btn-action btn-secondary" id="btn-statement-entry" onclick="openStatementModal()" style="display: none;">對帳單</button>
-              <button class="btn-action btn-secondary" onclick="openEditAccountModal()" title="帳戶設定"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg></button>
-              <button class="btn-action" onclick="openTxPage(null)" title="記一筆">＋</button>
+            <div class="detail-header-actions">
+              <button class="btn-action btn-secondary btn-pill-sm" id="btn-statement-entry" onclick="openStatementModal()" style="display: none;">對帳單</button>
+              <button class="btn-action btn-secondary btn-icon-square" onclick="openEditAccountModal()" title="帳戶設定" aria-label="帳戶設定"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg></button>
+              <button class="btn-action btn-primary-icon" onclick="openTxPage(null)" title="記一筆" aria-label="新增交易"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg></button>
               <!-- 帳戶明細頂部純狀態同步指示燈 -->
               <span id="detail-sync-dot" class="sync-dot-indicator synced" title="已同步"></span>
             </div>
           </div>
 
           <div class="search-bar-wrap">
-            <span class="search-ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></span>
-            <input type="text" class="search-input" id="tx-search-input" placeholder="搜尋交易商戶、分類、備註、日期..." oninput="handleSearchInput(this.value)">
+            <div class="search-field">
+              <span class="search-ic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></span>
+              <input type="text" class="search-input" id="tx-search-input" placeholder="搜尋交易商戶、分類、備註、日期..." oninput="handleSearchInput(this.value)">
+            </div>
           </div>
 
           <div class="invest-subtabs" id="invest-subtabs" style="display: none;">
@@ -103,30 +135,38 @@
               <button class="invest-tab-btn active" id="tab-btn-holdings" onclick="switchInvestSubTab('holdings')">Holdings (持倉)</button>
               <button class="invest-tab-btn" id="tab-btn-txs" onclick="switchInvestSubTab('transactions')">Transactions (流水帳)</button>
             </div>
-            <button class="btn-action btn-secondary" id="btn-refresh-prices" style="padding: 4px 10px; font-size: 11px;" onclick="refreshLiveStockPrices()">🔄 更新市價</button>
+            <button class="btn-action btn-secondary btn-pill-xs" id="btn-refresh-prices" onclick="refreshLiveStockPrices()">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M8 16H3v5"/></svg>
+              <span>更新市價</span>
+            </button>
           </div>
         </div>
 
-        <div id="content-container"></div>
+        <div id="content-container" class="detail-content-body"></div>
       </div>
     </div>
 
     <!-- View 2: 內部待還款中心獨立 View -->
     <div id="view-debt-tracker" class="main-page-view" style="display: none;">
-      <div class="page-view-header" style="flex-direction: column; align-items: stretch; gap: 8px;">
-        <div style="display: flex; justify-content: space-between; align-items: center;">
-          <h2 style="font-size: 18px; font-weight: 700;">🚩 內部借貸待補回</h2>
-          <div id="debt-summary-badge" style="font-size: 13px; font-weight: 700; color: #D95D5D;">待還總額: 0.00</div>
-        </div>
-        <!-- 標題下純顯示總結行（左進度條、右說明文字） -->
-        <div id="debt-progress-summary-row" style="display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 2px;">
-          <div class="debt-overall-progress-track" style="flex: 1; height: 5px; background: #EFEFEF; border-radius: 999px; overflow: hidden;">
-            <div id="debt-overall-progress-bar" style="height: 100%; width: 0%; background: #2D6A4F; border-radius: 999px; transition: width 0.3s ease;"></div>
+      <div class="page-view-header page-view-header-col">
+        <div class="page-view-header-inner">
+          <div class="page-view-title-row">
+            <h2 class="page-view-title">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
+              <span>內部借貸待補回</span>
+            </h2>
+            <div id="debt-summary-badge" class="debt-summary-badge">待還總額: 0.00</div>
           </div>
-          <span id="debt-overall-progress-text" style="font-size: 11.5px; font-weight: 600; color: var(--text-muted); white-space: nowrap;">共 0 項 · 整體已補回 0%</span>
+          <!-- 標題下純顯示總結行（左進度條、右說明文字） -->
+          <div id="debt-progress-summary-row" class="debt-progress-summary-row">
+            <div class="debt-overall-progress-track">
+              <div id="debt-overall-progress-bar" class="debt-overall-progress-bar" style="width: 0%;"></div>
+            </div>
+            <span id="debt-overall-progress-text" class="debt-overall-progress-text">共 0 項 · 整體已補回 0%</span>
+          </div>
         </div>
       </div>
-      <div style="padding: 14px 16px; flex: 1; overflow-y: auto;">
+      <div class="page-view-body">
         <div id="debt-cards-container"></div>
       </div>
     </div>
@@ -134,15 +174,15 @@
     <!-- View 2.5: TFSA Contribution Tracker 獨立 View -->
     <div id="view-tfsa" class="main-page-view" style="display: none;">
       <div class="page-view-header">
-        <div style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
-          <h2 style="font-size: 18px; font-weight: 700; display: flex; align-items: center; gap: 6px;">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5c.3 1.2.8 2.2 1.5 3.1.7-.8 1.7-1.5 2.8-1.8.2.8.2 1.7 0 2.5 1.1-.3 2.2-.3 3.2 0-.3.9-.9 1.7-1.7 2.2 1 .3 1.9.9 2.5 1.7-1 .5-2.1.7-3.2.5.4 1 .5 2.1.2 3.1-.9-.4-1.8-1-2.5-1.8-.1 1.2-.5 2.3-1.2 3.2-.8-.8-1.4-1.8-1.6-3-.2 1.2-.8 2.2-1.6 3-.7-.9-1.1-2-1.2-3.2-.7.8-1.6 1.4-2.5 1.8-.3-1-.2-2.1.2-3.1-1.1.2-2.2 0-3.2-.5.6-.8 1.5-1.4 2.5-1.7-.8-.5-1.4-1.3-1.7-2.2 1-.3 2.1-.3 3.2 0-.2-.8-.2-1.7 0-2.5 1.1.3 2.1 1 2.8 1.8.7-.9 1.2-1.9 1.5-3.1Z"/><path d="M12 17.5V22"/></svg>
-            TFSA Tracker
+        <div class="page-view-header-inner page-view-title-row">
+          <h2 class="page-view-title">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5c.3 1.2.8 2.2 1.5 3.1.7-.8 1.7-1.5 2.8-1.8.2.8.2 1.7 0 2.5 1.1-.3 2.2-.3 3.2 0-.3.9-.9 1.7-1.7 2.2 1 .3 1.9.9 2.5 1.7-1 .5-2.1.7-3.2.5.4 1 .5 2.1.2 3.1-.9-.4-1.8-1-2.5-1.8-.1 1.2-.5 2.3-1.2 3.2-.8-.8-1.4-1.8-1.6-3-.2 1.2-.8 2.2-1.6 3-.7-.9-1.1-2-1.2-3.2-.7.8-1.6 1.4-2.5 1.8-.3-1-.2-2.1.2-3.1-1.1.2-2.2 0-3.2-.5.6-.8 1.5-1.4 2.5-1.7-.8-.5-1.4-1.3-1.7-2.2 1-.3 2.1-.3 3.2 0-.2-.8-.2-1.7 0-2.5 1.1.3 2.1 1 2.8 1.8.7-.9 1.2-1.9 1.5-3.1Z"/><path d="M12 17.5V22"/></svg>
+            <span>TFSA Tracker</span>
           </h2>
           <button class="btn-action" type="button" onclick="openTFSAModal()">＋ 記錄</button>
         </div>
       </div>
-      <div style="padding: 14px 16px; flex: 1; overflow-y: auto;">
+      <div class="page-view-body">
         <!-- 頂部 Hero 總結卡片 -->
         <div class="tfsa-hero-card">
           <div class="tfsa-hero-title">Current Contribution Room</div>
@@ -153,8 +193,8 @@
         <div id="tfsa-bank-balances" class="tfsa-bank-grid"></div>
 
         <!-- 歷史流水清單 -->
-        <div style="margin-top: 10px;">
-          <div style="font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; margin-bottom: 6px; letter-spacing: 0.5px;">歷史明細紀錄</div>
+        <div class="tfsa-history-section">
+          <div class="section-overline">歷史明細紀錄</div>
           <div id="tfsa-tx-list-container" class="debt-grouped-list"></div>
         </div>
       </div>
@@ -163,7 +203,9 @@
     <!-- View 3: 系統設定獨立 Page View -->
     <div id="view-settings" class="main-page-view" style="display: none;">
       <div class="page-view-header">
-        <h2 style="font-size: 18px; font-weight: 700;">系統設定</h2>
+        <div class="page-view-header-inner">
+          <h2 class="page-view-title">系統設定</h2>
+        </div>
       </div>
       <div class="settings-page-content">
         <div class="settings-card">
@@ -176,57 +218,63 @@
         <div class="settings-card">
           <div class="form-group">
             <label>Google Apps Script Web App URL</label>
-            <div style="display: flex; gap: 8px;">
-              <input type="text" id="setting-cloud-url" placeholder="https://script.google.com/macros/s/.../exec" style="flex:1;">
+            <div class="inline-input-action">
+              <input type="text" id="setting-cloud-url" placeholder="https://script.google.com/macros/s/.../exec">
               <button class="btn-action" onclick="saveCloudConfigFromSettings()">儲存連線</button>
             </div>
           </div>
         </div>
 
         <div class="settings-card">
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-            <label style="font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">分類維護清單</label>
-            <button class="btn-action" style="padding: 4px 10px; font-size: 11px;" onclick="openAddCategoryModal(null)">+ 新增父類別</button>
+          <div class="settings-section-head">
+            <label class="section-overline-inline">分類維護清單</label>
+            <button class="btn-action btn-pill-xs" onclick="openAddCategoryModal(null)">+ 新增父類別</button>
           </div>
-          <div class="type-tabs" style="margin-bottom: 8px;">
+          <div class="type-tabs">
             <button type="button" class="type-tab active" id="tab-cat-exp" onclick="switchCatViewType('expense')">Expenses</button>
             <button type="button" class="type-tab" id="tab-cat-inc" onclick="switchCatViewType('income')">Incomes</button>
           </div>
-          <div id="cat-tree-container" style="display: flex; flex-direction: column;"></div>
+          <div id="cat-tree-container" class="cat-tree-container"></div>
         </div>
       </div>
     </div>
 
     <!-- View 4: 新增 / 編輯交易獨立全螢幕 Page View -->
-    <div id="view-tx-form" class="main-page-view" style="display: none; background: var(--card-bg);">
+    <div id="view-tx-form" class="main-page-view tx-form-view" style="display: none;">
       <div class="page-view-header">
-        <button class="btn-back" type="button" onclick="closeTxPage()" style="display: inline-block;">‹ 取消</button>
-        <h2 id="tx-page-title" style="font-size: 16px; font-weight: 700;">記一筆交易</h2>
-        <button class="btn-action" type="button" onclick="saveTransactionFromPage()">儲存</button>
+        <div class="page-view-header-inner tx-form-header-row">
+          <button class="btn-back btn-back-visible" type="button" onclick="closeTxPage()">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+            <span>取消</span>
+          </button>
+          <h2 id="tx-page-title" class="tx-page-title">記一筆交易</h2>
+          <button class="btn-action" type="button" onclick="saveTransactionFromPage()">儲存</button>
+        </div>
       </div>
 
-      <div class="tx-form-body" style="padding: 16px 20px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 14px; max-width: 680px; margin: 0 auto; width: 100%;">
+      <div class="tx-form-body">
         <input type="hidden" id="tx-id">
         <div class="type-tabs" id="modal-type-tabs"></div>
 
-        <div style="display: flex; align-items: center; gap: 8px; padding: 4px 0;">
-          <input type="checkbox" id="tx-is-pending" style="width: 18px; height: 18px; cursor: pointer;">
-          <label for="tx-is-pending" style="font-size: 13px; font-weight: 600; cursor: pointer;">標記為待還款（內部借貸合約）</label>
-        </div>
-
-        <div style="display: flex; align-items: center; gap: 8px; padding: 4px 0;">
-          <input type="checkbox" id="tx-is-paid" style="width: 18px; height: 18px; cursor: pointer;">
-          <label for="tx-is-paid" style="font-size: 13px; font-weight: 600; cursor: pointer;">已找數（信用卡帳單）</label>
+        <div class="tx-checkbox-card">
+          <label class="tx-checkbox-row" for="tx-is-pending">
+            <input type="checkbox" id="tx-is-pending" class="ios-checkbox">
+            <span>標記為待還款（內部借貸合約）</span>
+          </label>
+          <label class="tx-checkbox-row" for="tx-is-paid">
+            <input type="checkbox" id="tx-is-paid" class="ios-checkbox">
+            <span>已找數（信用卡帳單）</span>
+          </label>
         </div>
 
         <!-- 帳戶與交易幣種並排選單 -->
         <div id="f-group-from-container">
-          <div class="form-row-inline" id="f-row-from" style="display: flex; gap: 8px; align-items: flex-start; margin-bottom: 8px;">
-            <div class="form-group" style="flex: 2;">
+          <div class="form-row-inline" id="f-row-from">
+            <div class="form-group flex-2">
               <label id="label-from-acc">帳戶</label>
               <select id="tx-from-acc" onchange="handleFromAccountChange()"></select>
             </div>
-            <div class="form-group" id="f-group-tx-currency" style="flex: 1;">
+            <div class="form-group flex-1" id="f-group-tx-currency">
               <label id="label-tx-currency">幣種</label>
               <select id="tx-from-currency" class="capsule-select" onchange="handleExpenseCurrencyChange()"></select>
             </div>
@@ -238,9 +286,9 @@
           <div class="form-group">
             <label>轉入戶口</label>
           </div>
-          <div class="form-row-inline" id="f-row-target" style="display: flex; gap: 8px; align-items: center; margin-bottom: 8px;">
-            <select id="tx-target-acc" style="flex: 2;" onchange="handleToAccountChange()"></select>
-            <select id="tx-to-currency" class="capsule-select" style="flex: 1;" onchange="handleToCurrencyChange()"></select>
+          <div class="form-row-inline" id="f-row-target">
+            <select id="tx-target-acc" class="flex-2" onchange="handleToAccountChange()"></select>
+            <select id="tx-to-currency" class="capsule-select flex-1" onchange="handleToCurrencyChange()"></select>
           </div>
         </div>
 
@@ -253,8 +301,8 @@
           <label>分類</label>
           <input type="hidden" id="tx-category">
           <div id="tx-category-display" class="category-picker-trigger" onclick="openCatPicker()">
-            <span id="tx-cat-display-name">🏷️ 點擊選擇分類</span>
-            <span style="font-size: 12px; color: var(--text-muted);">›</span>
+            <span id="tx-cat-display-name">點擊選擇分類</span>
+            <span class="chevron-muted">›</span>
           </div>
         </div>
 
@@ -262,7 +310,7 @@
         <div class="form-group" id="f-group-latest-balance" style="display: none;">
           <label id="label-latest-balance">最新結餘</label>
           <input type="number" step="any" id="tx-latest-balance" placeholder="0.00" oninput="handleAdjustLatestBalanceInput()">
-          <p id="tx-current-balance-hint" style="font-size:12px; color:var(--text-muted); margin:4px 0 0;"></p>
+          <p id="tx-current-balance-hint" class="form-hint"></p>
         </div>
 
         <!-- 預設單一金額輸入框（同幣種時顯示） -->
@@ -271,8 +319,8 @@
           <input type="number" step="any" id="tx-amount" placeholder="0.00" oninput="handleExpenseAmountInput('base')">
         </div>
 
-        <!-- 外幣支出動態展開欄位 (無框無縮進，與普通欄位排版完全一致) -->
-        <div id="f-group-foreign-expense" style="display: none; flex-direction: column; gap: 14px;">
+        <!-- 外幣支出動態展開欄位 -->
+        <div id="f-group-foreign-expense" class="form-stack" style="display: none;">
           <div class="form-group">
             <label id="label-foreign-amount">金額 (外幣)</label>
             <input type="number" step="any" id="tx-foreign-amount" placeholder="0.00" oninput="handleExpenseAmountInput('foreign')">
@@ -285,9 +333,9 @@
 
           <div class="form-group">
             <label>匯率 (Rate: 1 外幣 = ? 帳戶本幣)</label>
-            <div style="display: flex; gap: 8px;">
-              <input type="number" step="0.0001" id="tx-foreign-rate" placeholder="0.0000" style="flex: 1;" oninput="handleExpenseRateInput()">
-              <button type="button" class="btn-action btn-secondary" onclick="fetchLiveExpenseFX(false)" style="font-size: 11px; height: 38px; padding: 0 12px;">即時匯率</button>
+            <div class="inline-input-action">
+              <input type="number" step="0.0001" id="tx-foreign-rate" placeholder="0.0000" oninput="handleExpenseRateInput()">
+              <button type="button" class="btn-action btn-secondary" onclick="fetchLiveExpenseFX(false)">即時匯率</button>
             </div>
           </div>
 
@@ -298,7 +346,7 @@
         </div>
 
         <!-- 轉帳/兌換專用折算區塊 -->
-        <div id="f-group-exchange" style="display: none; flex-direction: column; gap: 12px;">
+        <div id="f-group-exchange" class="form-stack" style="display: none;">
           <div class="form-group">
             <label id="label-from-amount">轉出金額</label>
             <input type="number" step="0.01" id="tx-from-amount" placeholder="0.00" oninput="handleExchangeInput('from')">
@@ -309,8 +357,8 @@
           </div>
           <div class="form-group">
             <label>匯率</label>
-            <div style="display: flex; gap: 8px;">
-              <input type="number" step="0.0001" id="tx-exchange-rate" placeholder="0.0000" style="flex: 1;" oninput="handleExchangeInput('rate')">
+            <div class="inline-input-action">
+              <input type="number" step="0.0001" id="tx-exchange-rate" placeholder="0.0000" oninput="handleExchangeInput('rate')">
               <button class="btn-action btn-secondary" type="button" onclick="fetchLiveExchangeRate(true)">即時匯率</button>
             </div>
           </div>
@@ -321,11 +369,11 @@
           <input type="number" step="0.01" id="tx-commission" placeholder="0.00">
         </div>
 
-        <div id="f-group-stock" style="display: none; flex-direction: column; gap: 12px;">
+        <div id="f-group-stock" class="form-stack" style="display: none;">
           <div class="form-group">
             <label>股票代號</label>
-            <div style="display: flex; gap: 8px;">
-              <input type="text" id="tx-stock-symbol" placeholder="例如：HXT.TO / AAPL" oninput="this.value = this.value.toUpperCase()" style="flex: 1;">
+            <div class="inline-input-action">
+              <input type="text" id="tx-stock-symbol" placeholder="例如：HXT.TO / AAPL" oninput="this.value = this.value.toUpperCase()">
               <button class="btn-action btn-secondary" id="btn-quote-search" type="button" onclick="fetchQuoteForInput()">查市價</button>
             </div>
           </div>
@@ -352,7 +400,7 @@
           <input type="date" id="tx-date">
         </div>
 
-        <button type="button" id="btn-delete-tx-page" class="btn-action btn-secondary" style="margin-top: 24px; color: #D95D5D; display: none; padding: 12px;" onclick="deleteCurrentTxFromPage()">
+        <button type="button" id="btn-delete-tx-page" class="btn-action btn-danger-outline" style="display: none;" onclick="deleteCurrentTxFromPage()">
           刪除此交易
         </button>
       </div>
@@ -360,33 +408,35 @@
 
   </div>
 
-  <button class="back-to-top-btn" id="btn-back-to-top" onclick="scrollToTop()" title="回到頂部">↑</button>
+  <button class="back-to-top-btn" id="btn-back-to-top" onclick="scrollToTop()" title="回到頂部" aria-label="回到頂部">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg>
+  </button>
 
-  <!-- 底部 iOS 4 鍵 Tab Bar -->
+  <!-- 底部 iOS Tab Bar -->
   <nav class="ios-tab-bar">
     <button class="tab-item active" id="tab-btn-accounts" type="button" onclick="switchMainTab('accounts')">
-      <div class="tab-pill"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg></div>
+      <div class="tab-pill"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg></div>
       <span>戶口</span>
     </button>
     
     <!-- 拍照記帳快捷鍵 (無框純淨圖標) -->
     <button class="tab-item tab-action-camera" type="button" onclick="triggerBottomCamera()">
-      <div class="tab-pill"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg></div>
+      <div class="tab-pill"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg></div>
       <span>拍照</span>
     </button>
     
     <button class="tab-item" id="tab-btn-debts" type="button" onclick="switchMainTab('debts')">
-      <div class="tab-pill"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg></div>
+      <div class="tab-pill"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg></div>
       <span>借貸</span>
     </button>
 
     <button class="tab-item" id="tab-btn-tfsa" type="button" onclick="switchMainTab('tfsa')">
-      <div class="tab-pill"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5c.3 1.2.8 2.2 1.5 3.1.7-.8 1.7-1.5 2.8-1.8.2.8.2 1.7 0 2.5 1.1-.3 2.2-.3 3.2 0-.3.9-.9 1.7-1.7 2.2 1 .3 1.9.9 2.5 1.7-1 .5-2.1.7-3.2.5.4 1 .5 2.1.2 3.1-.9-.4-1.8-1-2.5-1.8-.1 1.2-.5 2.3-1.2 3.2-.8-.8-1.4-1.8-1.6-3-.2 1.2-.8 2.2-1.6 3-.7-.9-1.1-2-1.2-3.2-.7.8-1.6 1.4-2.5 1.8-.3-1-.2-2.1.2-3.1-1.1.2-2.2 0-3.2-.5.6-.8 1.5-1.4 2.5-1.7-.8-.5-1.4-1.3-1.7-2.2 1-.3 2.1-.3 3.2 0-.2-.8-.2-1.7 0-2.5 1.1.3 2.1 1 2.8 1.8.7-.9 1.2-1.9 1.5-3.1Z"/><path d="M12 17.5V22"/></svg></div>
+      <div class="tab-pill"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5c.3 1.2.8 2.2 1.5 3.1.7-.8 1.7-1.5 2.8-1.8.2.8.2 1.7 0 2.5 1.1-.3 2.2-.3 3.2 0-.3.9-.9 1.7-1.7 2.2 1 .3 1.9.9 2.5 1.7-1 .5-2.1.7-3.2.5.4 1 .5 2.1.2 3.1-.9-.4-1.8-1-2.5-1.8-.1 1.2-.5 2.3-1.2 3.2-.8-.8-1.4-1.8-1.6-3-.2 1.2-.8 2.2-1.6 3-.7-.9-1.1-2-1.2-3.2-.7.8-1.6 1.4-2.5 1.8-.3-1-.2-2.1.2-3.1-1.1.2-2.2 0-3.2-.5.6-.8 1.5-1.4 2.5-1.7-.8-.5-1.4-1.3-1.7-2.2 1-.3 2.1-.3 3.2 0-.2-.8-.2-1.7 0-2.5 1.1.3 2.1 1 2.8 1.8.7-.9 1.2-1.9 1.5-3.1Z"/><path d="M12 17.5V22"/></svg></div>
       <span>TFSA</span>
     </button>
     
     <button class="tab-item" id="tab-btn-settings" type="button" onclick="switchMainTab('settings')">
-      <div class="tab-pill"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><circle cx="9" cy="7" r="2.2" fill="white"/><line x1="4" y1="17" x2="20" y2="17"/><circle cx="15" cy="17" r="2.2" fill="white"/></svg></div>
+      <div class="tab-pill"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><circle cx="9" cy="7" r="2.2" fill="var(--tab-bar-solid)"/><line x1="4" y1="17" x2="20" y2="17"/><circle cx="15" cy="17" r="2.2" fill="var(--tab-bar-solid)"/></svg></div>
       <span>設定</span>
     </button>
   </nav>
@@ -396,10 +446,10 @@
 
   <!-- Modal：新增 / 編輯 Category -->
   <div class="modal-overlay" id="cat-edit-modal">
-    <div class="modal-card" style="max-width: 380px;">
+    <div class="modal-card modal-sm">
       <div class="modal-header">
         <span id="cat-edit-modal-title">分類設定</span>
-        <button onclick="closeModal('cat-edit-modal')" style="border:none;background:none;font-size:18px;cursor:pointer;">✕</button>
+        <button type="button" class="modal-close-btn" onclick="closeModal('cat-edit-modal')" aria-label="關閉">✕</button>
       </div>
       <div class="modal-body">
         <input type="hidden" id="edit-cat-id">
@@ -415,7 +465,7 @@
         </div>
       </div>
       <div class="modal-footer">
-        <button class="btn-action btn-secondary" id="btn-delete-cat" onclick="deleteCurrentCategory()" style="display:none; color:#D95D5D;">刪除</button>
+        <button class="btn-action btn-secondary btn-danger-text" id="btn-delete-cat" onclick="deleteCurrentCategory()" style="display:none;">刪除</button>
         <button class="btn-action btn-secondary" onclick="closeModal('cat-edit-modal')">取消</button>
         <button class="btn-action" onclick="saveCategory()">儲存</button>
       </div>
@@ -427,7 +477,7 @@
     <div class="modal-card">
       <div class="modal-header">
         <span id="account-modal-title">帳戶設定</span>
-        <button onclick="closeModal('account-modal')" style="border:none;background:none;font-size:18px;cursor:pointer;">✕</button>
+        <button type="button" class="modal-close-btn" onclick="closeModal('account-modal')" aria-label="關閉">✕</button>
       </div>
       <div class="modal-body">
         <input type="hidden" id="acc-id">
@@ -460,7 +510,7 @@
         </div>
       </div>
       <div class="modal-footer">
-        <button class="btn-action btn-secondary" id="btn-delete-acc" onclick="deleteCurrentAccount()" style="display:none; color:#D95D5D;">刪除</button>
+        <button class="btn-action btn-secondary btn-danger-text" id="btn-delete-acc" onclick="deleteCurrentAccount()" style="display:none;">刪除</button>
         <button class="btn-action btn-secondary" onclick="closeModal('account-modal')">取消</button>
         <button class="btn-action" onclick="saveAccount()">儲存</button>
       </div>
@@ -472,7 +522,7 @@
     <div class="modal-card">
       <div class="modal-header">
         <span id="group-modal-title">帳戶分組設定</span>
-        <button type="button" onclick="closeModal('group-modal')" style="border:none;background:none;font-size:18px;cursor:pointer;">✕</button>
+        <button type="button" class="modal-close-btn" onclick="closeModal('group-modal')" aria-label="關閉">✕</button>
       </div>
       <div class="modal-body">
         <input type="hidden" id="group-id">
@@ -480,7 +530,7 @@
         
         <div class="form-group">
           <label>自選圖示（新版改用線條圖示，呢欄可留空）</label>
-          <input type="text" id="group-icon" placeholder="可留空" maxlength="4" style="font-size: 18px;">
+          <input type="text" id="group-icon" placeholder="可留空" maxlength="4" style="font-size: 16px;">
         </div>
 
         <div class="form-group">
@@ -497,7 +547,7 @@
         </div>
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn-action btn-secondary" id="btn-delete-group" onclick="deleteCurrentGroup()" style="display:none; color:#D95D5D;">刪除</button>
+        <button type="button" class="btn-action btn-secondary btn-danger-text" id="btn-delete-group" onclick="deleteCurrentGroup()" style="display:none;">刪除</button>
         <button type="button" class="btn-action btn-secondary" onclick="closeModal('group-modal')">取消</button>
         <button type="button" class="btn-action" onclick="saveGroup()">儲存</button>
       </div>
@@ -506,10 +556,10 @@
 
   <!-- Modal：Net Worth 走勢圖 -->
   <div class="modal-overlay" id="report-modal">
-    <div class="modal-card" style="max-width: 650px;">
+    <div class="modal-card modal-lg">
       <div class="modal-header">
         <span id="report-modal-title">Net Worth Over Time (資產走勢)</span>
-        <button onclick="closeModal('report-modal')" style="border:none;background:none;font-size:18px;cursor:pointer;">✕</button>
+        <button type="button" class="modal-close-btn" onclick="closeModal('report-modal')" aria-label="關閉">✕</button>
       </div>
       <div class="modal-body">
         <canvas id="netWorthChart" height="260"></canvas>
@@ -522,10 +572,10 @@
 
   <!-- Modal：快速還款/編輯還款 Modal -->
   <div class="modal-overlay" id="quick-repay-modal">
-    <div class="modal-card" style="max-width: 360px;">
+    <div class="modal-card modal-xs">
       <div class="modal-header">
         <span>記錄還款</span>
-        <button type="button" onclick="closeModal('quick-repay-modal')" style="border:none;background:none;font-size:18px;cursor:pointer;">✕</button>
+        <button type="button" class="modal-close-btn" onclick="closeModal('quick-repay-modal')" aria-label="關閉">✕</button>
       </div>
       <div class="modal-body">
         <input type="hidden" id="repay-target-tx-id">
@@ -556,12 +606,12 @@
 
   <!-- Modal：還款歷史記錄 Modal -->
   <div class="modal-overlay" id="repay-log-modal">
-    <div class="modal-card" style="max-width: 440px;">
+    <div class="modal-card">
       <div class="modal-header">
         <span>還款記錄明細</span>
-        <button type="button" onclick="closeModal('repay-log-modal')" style="border:none;background:none;font-size:18px;cursor:pointer;">✕</button>
+        <button type="button" class="modal-close-btn" onclick="closeModal('repay-log-modal')" aria-label="關閉">✕</button>
       </div>
-      <div class="modal-body" id="repay-log-list" style="max-height: 320px; overflow-y: auto;"></div>
+      <div class="modal-body repay-log-body" id="repay-log-list"></div>
       <div class="modal-footer">
         <button type="button" class="btn-action btn-secondary" onclick="closeModal('repay-log-modal')">關閉</button>
       </div>
@@ -570,10 +620,10 @@
 
   <!-- Modal：調整餘額（換算）Modal -->
   <div class="modal-overlay" id="adjust-balance-modal">
-    <div class="modal-card" style="max-width: 360px;">
+    <div class="modal-card modal-xs">
       <div class="modal-header">
         <span>調整餘額（換算）</span>
-        <button type="button" onclick="closeModal('adjust-balance-modal')" style="border:none;background:none;font-size:18px;cursor:pointer;">✕</button>
+        <button type="button" class="modal-close-btn" onclick="closeModal('adjust-balance-modal')" aria-label="關閉">✕</button>
       </div>
       <div class="modal-body">
         <input type="hidden" id="adjust-target-tx-id">
@@ -594,7 +644,7 @@
           <label>備註 / 說明</label>
           <input type="text" id="adjust-note" placeholder="例如：用 ÷6 換算做 CAD 追蹤">
         </div>
-        <p id="adjust-preview" style="font-size:12px; color:var(--text-muted); margin:4px 0 0;"></p>
+        <p id="adjust-preview" class="form-hint"></p>
       </div>
       <div class="modal-footer">
         <button type="button" class="btn-action btn-secondary" onclick="closeModal('adjust-balance-modal')">取消</button>
@@ -605,10 +655,10 @@
 
   <!-- Modal：TFSA 記錄新增 / 編輯 Modal -->
   <div class="modal-overlay" id="tfsa-modal">
-    <div class="modal-card" style="max-width: 400px;">
+    <div class="modal-card modal-sm">
       <div class="modal-header">
         <span id="tfsa-modal-title">新增 TFSA 記錄</span>
-        <button type="button" onclick="closeTFSAModal()" style="border:none;background:none;font-size:18px;cursor:pointer;">✕</button>
+        <button type="button" class="modal-close-btn" onclick="closeTFSAModal()" aria-label="關閉">✕</button>
       </div>
       <div class="modal-body">
         <input type="hidden" id="tfsa-edit-id">
@@ -630,12 +680,12 @@
           <label id="tfsa-label-bank">銀行 / 機構名稱</label>
           <input type="text" id="tfsa-bank" placeholder="例如：Wealthsimple / Questrade">
         </div>
-        <div id="tfsa-group-transfer-bank" style="display: none; gap: 8px;">
-          <div class="form-group" style="flex: 1;">
+        <div id="tfsa-group-transfer-bank" class="form-row-inline" style="display: none;">
+          <div class="form-group flex-1">
             <label>轉出銀行 (From)</label>
             <input type="text" id="tfsa-from-bank" placeholder="例如：RBC">
           </div>
-          <div class="form-group" style="flex: 1;">
+          <div class="form-group flex-1">
             <label>轉入銀行 (To)</label>
             <input type="text" id="tfsa-to-bank" placeholder="例如：Wealthsimple">
           </div>
@@ -654,13 +704,13 @@
 
   <!-- Modal：信用卡對帳單 Modal -->
   <div class="modal-overlay" id="statement-modal">
-    <div class="modal-card" style="max-width: 480px;">
+    <div class="modal-card modal-md">
       <div class="modal-header">
         <span id="statement-modal-title">信用卡帳單核對</span>
-        <button type="button" onclick="closeModal('statement-modal')" style="border:none;background:none;font-size:18px;cursor:pointer;">✕</button>
+        <button type="button" class="modal-close-btn" onclick="closeModal('statement-modal')" aria-label="關閉">✕</button>
       </div>
       <div class="modal-body">
-        <div id="statement-create-section">
+        <div id="statement-create-section" class="form-stack">
           <div class="form-group">
             <label>帳單名稱</label>
             <input type="text" id="stmt-name" placeholder="例如：2026年10月帳單">
@@ -674,30 +724,30 @@
             <input type="number" step="0.01" id="stmt-target-amount" placeholder="0.00" oninput="updateStmtCheckSum()">
           </div>
 
-          <div style="display: flex; gap: 8px; margin-top: 4px;">
-            <div class="form-group" style="flex:1;">
+          <div class="form-row-inline">
+            <div class="form-group flex-1">
               <label>開始日期 (From)</label>
               <input type="date" id="stmt-from-date" onchange="filterStatementTxs()">
             </div>
-            <div class="form-group" style="flex:1;">
+            <div class="form-group flex-1">
               <label>結算日期 (To)</label>
               <input type="date" id="stmt-to-date" onchange="filterStatementTxs()">
             </div>
           </div>
         </div>
 
-        <div style="margin-top: 10px;">
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-            <div style="display: flex; gap: 8px; align-items: center;">
-              <label style="font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">勾選本期交易</label>
-              <button type="button" class="btn-action btn-secondary" style="padding: 2px 8px; font-size: 11px;" onclick="toggleAllStmtTxs()">全選 / 取消全選</button>
+        <div class="stmt-checklist-section">
+          <div class="stmt-checklist-head">
+            <div class="stmt-checklist-left">
+              <label class="section-overline-inline">勾選本期交易</label>
+              <button type="button" class="btn-action btn-secondary btn-pill-xs" onclick="toggleAllStmtTxs()">全選 / 取消全選</button>
             </div>
-            <span id="stmt-calc-summary" style="font-size: 12px; font-weight: 700;">已勾選: 0.00</span>
+            <span id="stmt-calc-summary" class="stmt-calc-summary">已勾選: 0.00</span>
           </div>
-          <div id="stmt-tx-checklist" style="max-height: 220px; overflow-y: auto; border: 1px solid var(--border-color); border-radius: 10px; padding: 6px;"></div>
-          <div style="margin-top: 14px;">
-            <label style="font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">已建立帳單（本戶口）</label>
-            <div id="stmt-existing-list" style="margin-top: 4px; border: 1px solid var(--border-color); border-radius: 10px; padding: 6px; max-height: 200px; overflow-y: auto;"></div>
+          <div id="stmt-tx-checklist" class="stmt-scroll-box"></div>
+          <div class="stmt-existing-section">
+            <label class="section-overline-inline">已建立帳單（本戶口）</label>
+            <div id="stmt-existing-list" class="stmt-scroll-box"></div>
           </div>
         </div>
       </div>
@@ -710,15 +760,18 @@
 
   <!-- Modal：可搜尋分類選取抽屜 -->
   <div class="modal-overlay" id="cat-picker-drawer">
-    <div class="modal-card" style="max-width: 400px; height: 75vh; max-height: 550px;">
+    <div class="modal-card modal-drawer">
       <div class="modal-header">
         <span>選擇分類</span>
-        <button type="button" onclick="closeModal('cat-picker-drawer')" style="border:none;background:none;font-size:18px;cursor:pointer;">✕</button>
+        <button type="button" class="modal-close-btn" onclick="closeModal('cat-picker-drawer')" aria-label="關閉">✕</button>
       </div>
-      <div style="padding: 10px 18px 4px 18px;">
-        <input type="text" id="cat-picker-search" class="search-input" placeholder="搜尋分類..." oninput="filterPickerCategories(this.value)" style="width: 100%;">
+      <div class="cat-picker-search-wrap">
+        <div class="search-field">
+          <span class="search-ic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></span>
+          <input type="text" id="cat-picker-search" class="search-input" placeholder="搜尋分類..." oninput="filterPickerCategories(this.value)">
+        </div>
       </div>
-      <div class="modal-body" id="cat-picker-list" style="overflow-y: auto; padding: 8px 18px;"></div>
+      <div class="modal-body cat-picker-list" id="cat-picker-list"></div>
     </div>
   </div>
 
